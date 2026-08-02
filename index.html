@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockPilot Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="app.js" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="hero panel">
+      <p class="kicker">Web Inventory Management</p>
+      <h1>StockPilot</h1>
+      <p class="hero-copy">Track stock receipts, monitor quantity movement, decrement sold units, and export charts or tabular reports. Uses Firebase Firestore with local fallback if config is missing.</p>
+      <div class="hero-metrics">
+        <div>
+          <span id="metricSku" class="metric-value">0</span>
+          <span class="metric-label">Stock Items</span>
+        </div>
+        <div>
+          <span id="metricUnits" class="metric-value">0</span>
+          <span class="metric-label">Total Units</span>
+        </div>
+        <div>
+          <span id="metricLow" class="metric-value">0</span>
+          <span class="metric-label">Low Stock</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs panel" aria-label="Application Sections">
+      <button class="tab is-active" data-tab="entry">Stock Entry</button>
+      <button class="tab" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="reports">Reports</button>
+      <span id="storageMode" class="mode-chip">Storage: initializing...</span>
+    </nav>
+
+    <section id="entry" class="panel tab-panel is-active" aria-label="Stock Entry Form">
+      <h2>Add Stock Receipt</h2>
+      <form id="stockForm" class="form-grid">
+        <label>
+          Stock Name
+          <input type="text" id="stockName" required maxlength="100" placeholder="Example: 5mm Allen Key">
+        </label>
+        <label>
+          Quantity
+          <input type="number" id="quantity" min="1" required placeholder="Example: 125">
+        </label>
+        <label>
+          Date of Receipt
+          <input type="date" id="receiptDate" required>
+        </label>
+        <label>
+          Checked By
+          <input type="text" id="checkedBy" required maxlength="80" placeholder="Inspector name">
+        </label>
+        <label class="full-width">
+          Description
+          <textarea id="description" required rows="3" maxlength="400" placeholder="Brief item description"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Save Stock</button>
+      </form>
+      <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" class="panel tab-panel" aria-label="Inventory Dashboard">
+      <div class="section-head">
+        <h2>Inventory Dashboard</h2>
+        <div class="actions">
+          <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+          <button id="downloadInventoryBtn" class="btn btn-secondary" type="button">Download Inventory CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stock</th>
+              <th>Description</th>
+              <th>Quantity</th>
+              <th>Receipt Date</th>
+              <th>Checked By</th>
+              <th>Sold Qty</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+      <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="reports" class="panel tab-panel" aria-label="Inventory Reports">
+      <div class="section-head">
+        <h2>Reporting</h2>
+        <div class="actions">
+          <button id="downloadReportBtn" class="btn btn-secondary" type="button">Download Report CSV</button>
+          <button id="downloadChartBtn" class="btn btn-secondary" type="button">Download Chart PNG</button>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <article class="panel inset">
+          <h3>Quantity by Stock Item</h3>
+          <canvas id="stockChart" height="240"></canvas>
+        </article>
+        <article class="panel inset">
+          <h3>Report Table</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stock</th>
+                  <th>Current Qty</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+      <p id="reportStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>
